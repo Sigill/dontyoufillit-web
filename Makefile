@@ -21,16 +21,9 @@ PWA_ICONS = dist/www/ic_launcher_48.png \
             dist/www/ic_launcher_144.png \
             dist/www/ic_launcher_192.png
 
-CACHED_FILES = dist/www/play.html \
-               dist/www/app.css \
-               dist/www/app.js \
-               dist/www/service-worker.js \
-               dist/www/favicon.ico \
-               dist/www/icon-16x16.png \
-               dist/www/icon-32x32.png
-
 WEB_FILES = $(FAVICONS) $(APL_ICONS) $(PWA_ICONS) \
-            dist/www/play_online.html dist/www/play.html dist/www/app.js dist/www/app.css dist/www/cache.manifest dist/www/.htaccess dist/www/manifest.json \
+            dist/www/play_online.html dist/www/play.html dist/www/app.js dist/www/app.css \
+            dist/www/service-worker.js dist/www/.htaccess dist/www/manifest.json \
             dist/dev/wall-collision.js dist/dev/ball-collision.js dist/dev/ball-engine-comparator.js
 
 AND_RES = dist/android/res
@@ -124,23 +117,12 @@ dist/tmp/LICENSE: LICENSE
 	sed -e '/^\s*$$/d' -e 's/^/<p>/g' -e 's/$$/<\/p>/g' $< > $@
 
 
-dist/www/play_online.html: src/play.html dist/tmp/LICENSE
+dist/www/play.html dist/www/play_online.html: src/play.html dist/tmp/LICENSE Makefile
 	# Add license, strip unneeded js files (due to minimization)
 	sed -e '/\$$LICENSE\$$/{r dist/tmp/LICENSE' -e 'd}' \
 	    -e '/BEGIN WEB/d' \
 	    -e '/END WEB/d' \
 	    $< > $@
-
-
-dist/www/play.html: dist/www/play_online.html
-	# Add the cache manifest to the game
-	sed -e 's/<html>/<html manifest="cache.manifest">/g' $< > $@
-
-dist/www/cache.manifest: src/cache.manifest $(CACHED_FILES)
-	# Compute a hash of all the files that need to be cached.
-	# and put it in the cache manifest, in order to make it unique.
-	h=$$(tar -c $^|sha1sum|cut -d ' ' -f1); \
-	sed -e "s/# hash xyz/# hash $$h/g" $< > $@
 
 
 dist/www/service-worker.js: src/service-worker.js
